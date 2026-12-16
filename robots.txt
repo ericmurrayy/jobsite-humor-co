@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ericmurrayy.github.io/jobsite-humor-co/sitemap.xml
