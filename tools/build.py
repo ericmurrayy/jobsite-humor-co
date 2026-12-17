@@ -124,7 +124,7 @@ h2{font-size:1.6rem;font-weight:900;text-transform:uppercase;margin:40px 0 14px}
 .card img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#ddd}.card .b{padding:12px 14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .card h3{font-size:1.02rem;line-height:1.25}.card p{font-size:.9rem;color:#5a5348;flex:1}
 .btn{display:inline-block;text-align:center;background:#ff7a1a;color:#1d1a16;font-weight:800;text-decoration:none;padding:10px 14px;border-radius:8px;border:2px solid #1d1a16}
-.btn:hover{background:#ffcf3a}.pills{display:flex;flex-wrap:wrap;gap:8px}.pills a{background:#fff;border:2px solid #1d1a16;border-radius:99px;padding:6px 12px;text-decoration:none;font-weight:600;font-size:.92rem}
+.btn:hover{background:#ffcf3a}.cta{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}.btn.alt{background:#fff}.btn.alt:hover{background:#ffcf3a}.pills{display:flex;flex-wrap:wrap;gap:8px}.pills a{background:#fff;border:2px solid #1d1a16;border-radius:99px;padding:6px 12px;text-decoration:none;font-weight:600;font-size:.92rem}
 .tips{background:#fff;border-left:6px solid #ff7a1a;padding:18px 22px;border-radius:8px;margin-top:24px}.tips li{margin:6px 0 6px 18px}
 footer{margin-top:64px;background:#1d1a16;color:#cfc7b8;padding:28px 0;font-size:.9rem}footer a{color:#fff}
 .note{font-size:.85rem;color:#6b6457;margin-top:10px}"""
@@ -144,8 +144,9 @@ def page(path, title, desc, body, jsonld):
 
 def cards(items, rf):
     out = []
-    for p in items:
-        out.append(f"""<article class="card"><a href="{product_url(p, rf)}" rel="sponsored noopener"><img loading="lazy" src="{img_url(p)}" alt="{esc(p['title'])} t-shirt for {esc(TRADES[p['trade']]['one'])}s" width="648" height="648"></a>
+    for i, p in enumerate(items):
+        lz = "lazy"
+        out.append(f"""<article class="card"><a href="{product_url(p, rf)}" rel="sponsored noopener"><img loading="{lz}" src="{img_url(p)}" alt="{esc(p['title'])} t-shirt for {esc(TRADES[p['trade']]['one'])}s" width="648" height="648"></a>
 <div class="b"><h3>{esc(p['title'])}</h3><p>{esc(p['blurb'])}</p><a class="btn" href="{product_url(p, rf)}" rel="sponsored noopener">See it on Zazzle</a></div></article>""")
     return '<div class="grid">' + "".join(out) + "</div>"
 
@@ -170,7 +171,8 @@ def main():
         open(fp, "w").write(s); urls.append(BASE + (path[:-len("index.html")] if path.endswith("index.html") else path))
     # home
     body = f"""<section class="hero"><span class="tape">Original designs · printed by Zazzle</span><h1>Shirts for people who build things</h1>
-<p>Funny, original t-shirts for electricians, plumbers, HVAC techs, roofers, contractors and every other trade. Written by people who know the jobsite, made to be worn on it.</p></section>
+<p>Funny, original t-shirts for electricians, plumbers, HVAC techs, roofers, contractors and every other trade. Written by people who know the jobsite, made to be worn on it.</p>
+<p class="cta"><a class="btn" href="{STORE}" rel="sponsored noopener">Shop the Zazzle store</a> <a class="btn alt" href="#trades">Find your trade</a></p></section>
 <h2 id="trades">Shop by trade</h2>{trade_pills('')}"""
     for k, v in TRADES.items():
         items = [p for p in prods if p["trade"] == k]
