@@ -102,6 +102,30 @@ GUIDES = {
          "Designs are original slogans, checked so they are not copies of other sellers' shirts."]),
 }
 
+ROUNDUPS = {
+ "funny-things-tradespeople-say": dict(
+   title="Funny Things Tradespeople Say on the Job (and the Shirts That Say Them)",
+   h1="Funny things tradespeople say on the job",
+   intro="Every trade has its own set of lines it hears and says all week: the estimate that was only a suggestion, the breaker that was definitely off, the wall that is probably not load-bearing. Here are six groups of them, each paired with an original shirt from the shop. Send one to the person who says it daily.",
+   tips=["Every design is an original slogan printed on demand by Zazzle, who also handle checkout and shipping.",
+         "Prices, sizes and delivery dates are shown on each Zazzle product page.",
+         "The jokes are jokes. On a real job, check the breaker, call the engineer and read the estimate."],
+   sections=[
+     ("The estimate was a suggestion", "Anyone who has priced a job knows the sentence that starts with a small tweak and ends with a new number. Mechanics have their own version about the noise nobody mentioned.",
+       ["I Speak Fluent Change Order", "Your Budget Was Fan Fiction", "That Noise Is Not in the Estimate"]),
+     ("Allegedly", "Electricians and drywallers both work around things that were described one way and turned out to be another. The labels are optimistic and the mud keeps secrets.",
+       ["The Breaker Was Off. Allegedly.", "\"Probably Kitchen\" Is Not a Circuit", "The Drywall Knows What You Did"]),
+     ("It talks if you listen", "Plumbers and HVAC techs can often tell what is wrong from the sound alone, and it is rarely a good sound.",
+       ["Your Pipes Are Telling On You", "Every Clog Has a Backstory", "I Hear Ductwork Complaining"]),
+     ("Measure twice, trust nothing", "Carpenters, framers, tile setters and painters share one rule: check it again. The level, the diagonals and the spacing all get a second look.",
+       ["My Level Has Trust Issues", "Square Enough Is Not a Measurement", "My Grout Lines Have Boundaries", "I Cut In Better Than I Fit In"]),
+     ("Heights, heat and attics", "Roofers and HVAC crews work where the rest of us would rather not. The office view is great and the commute is a ladder.",
+       ["I Work Where Gravity Gets Ideas", "My Desk Has a Steep Pitch", "Your Attic Is Where Hope Goes to Die", "My Timesheet Smells Like Asphalt"]),
+     ("Finish what you started", "Concrete does not wait, lawn crews keep a weekly schedule, and demo day has opinions about walls. These are for the people who get it done.",
+       ["I Finish What the Truck Started", "My Office Gets Mowed Weekly", "My Conduit Bends Before I Do", "Load-Bearing Is Just an Opinion"]),
+   ]),
+}
+
 def esc(s): return html.escape(s, quote=True)
 
 def product_url(p, rf):
@@ -175,7 +199,7 @@ def main():
     for k, v in TRADES.items():
         items = [p for p in prods if p["trade"] == k]
         if items: body += f'<h2><a href="gifts/{k}/">{esc(v["name"])}</a></h2>' + cards(items, rf)
-    body += f'<div class="tips"><p><strong>Buying a gift?</strong> Read the <a href="gifts/christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>.</p></div>'
+    body += f'<div class="tips"><p><strong>Buying a gift?</strong> Read the <a href="gifts/christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>, or the <a href="gifts/funny-things-tradespeople-say/">funny things tradespeople say on the job</a>.</p></div>'
     write("index.html", page("index.html", "Jobsite Humor Co. | Funny Shirts for Tradespeople and Contractors",
         "Original funny t-shirts for electricians, plumbers, HVAC techs, roofers, carpenters and contractors. Gifts for people in the trades.",
         body, itemlist("Jobsite Humor Co. shirts", prods, rf)))
@@ -198,6 +222,18 @@ def main():
             items = [p for p in prods if p["trade"] == tk]
             if items: body += f'<h2><a href="../{tk}/">For {esc(tv["name"])}</a></h2>' + cards(items, rf)
         write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"], g["intro"][:155], body, itemlist(g["title"], prods, rf)))
+    # roundups (sayings grouped by theme, each linking live products)
+    by_title = {p["title"]: p for p in prods}
+    for k, g in ROUNDUPS.items():
+        tips = "".join(f"<li>{esc(t)}</li>" for t in g["tips"])
+        body = f'<section class="hero"><span class="tape">Trade humor roundup</span><h1>{esc(g["h1"])}</h1><p>{esc(g["intro"])}</p></section><div class="tips"><ul>{tips}</ul></div>'
+        used = []
+        for head, text, titles in g["sections"]:
+            items = [by_title[t] for t in titles]  # KeyError means a title is not in products.json
+            used += items
+            body += f"<h2>{esc(head)}</h2><p>{esc(text)}</p>" + cards(items, rf)
+        body += '<h2>Shop by trade</h2>' + trade_pills("../../") + '<p class="note">Looking for a gift? See the <a href="../christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>.</p>'
+        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"] + " | Jobsite Humor Co.", g["intro"][:155], body, itemlist(g["title"], used, rf)))
     # about / privacy
     write("about.html", page("about.html", "About Jobsite Humor Co.", "Who makes Jobsite Humor Co. shirts and how ordering works.",
         """<section class="hero"><h1>About</h1><p>Jobsite Humor Co. is a small shop making original shirts about life in the trades. Every slogan is written in-house and checked so it is not a copy of another seller's design.</p>
