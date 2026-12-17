@@ -124,6 +124,28 @@ ROUNDUPS = {
      ("Finish what you started", "Concrete does not wait, lawn crews keep a weekly schedule, and demo day has opinions about walls. These are for the people who get it done.",
        ["I Finish What the Truck Started", "My Office Gets Mowed Weekly", "My Conduit Bends Before I Do", "Load-Bearing Is Just an Opinion"]),
    ]),
+ "secret-santa-gifts-for-tradespeople": dict(
+   title="Secret Santa Gifts for the Crew: Funny Shirts for Every Trade",
+   h1="Secret Santa gifts for the crew",
+   intro="The shop draw is done, you pulled a name, and you have no idea what a roofer wants. A funny shirt about their own trade is an easy pick: it is specific, it is wearable on the job, and it shows you were paying attention. Here are picks grouped by who you drew.",
+   tips=["Zazzle prints each shirt to order, so check the delivery date on the product page before you buy for a gift exchange.",
+         "Not sure of the size? Match the chest width of a shirt they already wear a lot. Work shirts are often bought one size up.",
+         "Keep it friendly. A joke about the work lands better than a joke about the person.",
+         "Every design is an original slogan, printed for dark shirts. Black is the default."],
+   sections=[
+     ("You drew the electrician", "Electricians have heard every panel joke, so go with the one that is true. Labels written by optimists and breakers that were definitely off are safe territory.",
+       ["The Breaker Was Off. Allegedly.", "\"Probably Kitchen\" Is Not a Circuit", "My Conduit Bends Before I Do"]),
+     ("You drew the plumber or the HVAC tech", "Both trades diagnose by sound and both spend time somewhere cramped. They will recognize themselves right away.",
+       ["Your Pipes Are Telling On You", "Every Clog Has a Backstory", "I Hear Ductwork Complaining", "Your Attic Is Where Hope Goes to Die"]),
+     ("You drew the roofer", "The office view is great and the commute is a ladder. Pick the one that matches their sense of humor about heights.",
+       ["My Desk Has a Steep Pitch", "I Work Where Gravity Gets Ideas", "My Timesheet Smells Like Asphalt"]),
+     ("You drew the boss or the estimator", "Anyone who prices jobs has heard the small tweak that is never small. Say it politely, on a shirt.",
+       ["I Speak Fluent Change Order", "Your Budget Was Fan Fiction"]),
+     ("You drew the carpenter, painter or tile setter", "Detail people. They check the level twice, cut in without tape and care about spacing more than anyone else on site.",
+       ["My Level Has Trust Issues", "Square Enough Is Not a Measurement", "I Cut In Better Than I Fit In", "My Grout Lines Have Boundaries"]),
+     ("You drew the drywaller, concrete finisher, demo hand, mechanic or lawn pro", "The crew that gets it done. One design each, so there is a pick for everyone left on the list.",
+       ["The Drywall Knows What You Did", "I Finish What the Truck Started", "Load-Bearing Is Just an Opinion", "That Noise Is Not in the Estimate", "My Office Gets Mowed Weekly"]),
+   ]),
 }
 
 def esc(s): return html.escape(s, quote=True)
