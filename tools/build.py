@@ -150,6 +150,20 @@ ROUNDUPS = {
 
 def esc(s): return html.escape(s, quote=True)
 
+def meta_desc(text, limit=155):
+    """Meta description ending on a sentence, or failing that a whole word."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if text[limit] != " " and " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    end = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "))
+    if end > 0:
+        return cut[:end + 1]
+    return cut.rstrip(",;:- ") + "\u2026"
+
+
 def product_url(p, rf):
     u = "https://www.zazzle.com/%s-%s" % (p["slug"], p["id"])
     return u + ("?rf=" + rf if rf else "")
@@ -237,8 +251,9 @@ def main():
         body = f"""<section class="hero"><span class="tape">Gifts for {esc(v['name'])}</span><h1>{esc(v['title'])}</h1><p>{esc(v['intro'])}</p></section>
 {cards(items, rf)}<div class="tips"><h3>Buying for a {esc(v['one'])}?</h3><ul>{tips}</ul></div>
 <h2>More jobsite shirts</h2>{cards(others, rf)}<h2>Other trades</h2>{trade_pills('../../')}"""
+        seo_name = v["name"].lower().replace("hvac", "HVAC")
         write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", v["title"] + " | Jobsite Humor Co.",
-            f"Original funny shirts for {v['name'].lower()}. {v['intro'][:110]}", body, itemlist(v["title"], items, rf)))
+            meta_desc(f"Original funny shirts for {seo_name}. {v['intro']}"), body, itemlist(v["title"], items, rf)))
     # guides
     for k, g in GUIDES.items():
         tips = "".join(f"<li>{esc(t)}</li>" for t in g["tips"])
@@ -246,7 +261,7 @@ def main():
         for tk, tv in TRADES.items():
             items = [p for p in prods if p["trade"] == tk]
             if items: body += f'<h2><a href="../{tk}/">For {esc(tv["name"])}</a></h2>' + cards(items, rf)
-        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"], g["intro"][:155], body, itemlist(g["title"], prods, rf)))
+        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"], meta_desc(g["intro"]), body, itemlist(g["title"], prods, rf)))
     # roundups (sayings grouped by theme, each linking live products)
     by_title = {p["title"]: p for p in prods}
     for k, g in ROUNDUPS.items():
@@ -258,7 +273,7 @@ def main():
             used += items
             body += f"<h2>{esc(head)}</h2><p>{esc(text)}</p>" + cards(items, rf)
         body += '<h2>Shop by trade</h2>' + trade_pills("../../") + '<p class="note">Looking for a gift? See the <a href="../christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>.</p>'
-        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"] + " | Jobsite Humor Co.", g["intro"][:155], body, itemlist(g["title"], used, rf)))
+        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"] + " | Jobsite Humor Co.", meta_desc(g["intro"]), body, itemlist(g["title"], used, rf)))
     # about / privacy
     write("about.html", page("about.html", "About Jobsite Humor Co.", "Who makes Jobsite Humor Co. shirts and how ordering works.",
         """<section class="hero"><h1>About</h1><p>Jobsite Humor Co. is a small shop making original shirts about life in the trades. Every slogan is written in-house and checked so it is not a copy of another seller's design.</p>
