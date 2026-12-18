@@ -225,6 +225,12 @@ def itemlist(name, items, rf):
 def trade_pills(root):
     return '<div class="pills">' + "".join(f'<a href="{root}gifts/{k}/">{esc(v["name"])}</a>' for k, v in TRADES.items()) + "</div>"
 
+def guide_links(path, root):
+    here = path[len("gifts/"):].split("/")[0] if path.startswith("gifts/") else None
+    allg = {**GUIDES, **ROUNDUPS}
+    parts = " \u00b7 ".join(f'<a href="{root}gifts/{k}/">{esc(allg[k]["title"])}</a>' for k in allg if k != here)
+    return f'<p class="note">More gift guides: {parts}</p>'
+
 def main():
     out = sys.argv[1]; rf = None
     if "--rf" in sys.argv: rf = sys.argv[sys.argv.index("--rf") + 1]
@@ -258,6 +264,7 @@ def main():
 {cards(items, rf)}<div class="tips"><h3>Buying for a {esc(v['one'])}?</h3><ul>{tips}</ul></div>
 <h2>More jobsite shirts</h2>{cards(others, rf)}<h2>Other trades</h2>{trade_pills('../../')}"""
         seo_name = v["name"].lower().replace("hvac", "HVAC")
+        body += guide_links(f"gifts/{k}/", "../../")
         write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", v["title"],
             meta_desc(f"Original funny shirts for {seo_name}. {v['intro']}"), body, itemlist(v["title"], items, rf),
             img_url(items[0]), f"{items[0]['title']} t-shirt"))
@@ -268,6 +275,7 @@ def main():
         for tk, tv in TRADES.items():
             items = [p for p in prods if p["trade"] == tk]
             if items: body += f'<h2><a href="../{tk}/">For {esc(tv["name"])}</a></h2>' + cards(items, rf)
+        body += guide_links(f"gifts/{k}/", "../../")
         write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"], meta_desc(g["intro"]), body, itemlist(g["title"], prods, rf), img_url(prods[0]), f"{prods[0]['title']} t-shirt"))
     # roundups (sayings grouped by theme, each linking live products)
     by_title = {p["title"]: p for p in prods}
@@ -279,7 +287,7 @@ def main():
             items = [by_title[t] for t in titles]  # KeyError means a title is not in products.json
             used += items
             body += f"<h2>{esc(head)}</h2><p>{esc(text)}</p>" + cards(items, rf)
-        body += '<h2>Shop by trade</h2>' + trade_pills("../../") + '<p class="note">Looking for a gift? See the <a href="../christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>.</p>'
+        body += '<h2>Shop by trade</h2>' + trade_pills("../../") + guide_links(f"gifts/{k}/", "../../")
         write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"], meta_desc(g["intro"]), body, itemlist(g["title"], used, rf), img_url(used[0]), f"{used[0]['title']} t-shirt"))
     # about / privacy
     write("about.html", page("about.html", "About Jobsite Humor Co.", "Who makes Jobsite Humor Co. shirts and how ordering works.",
