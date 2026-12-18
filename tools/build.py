@@ -88,7 +88,7 @@ TRADES = {
 
 GUIDES = {
  "christmas-gifts-for-contractors": dict(
-   title="Christmas Gifts for Contractors and Tradespeople: Funny Shirts They Will Actually Wear",
+   title="Christmas Gifts for Contractors and Tradespeople",
    h1="Christmas gifts for contractors and tradespeople",
    intro="Buying for someone in the trades is hard. They already own the tools they like, and they are picky about the ones they don't. A funny shirt about their own trade is one of the few gifts that is easy to get right. Here is every design in the shop, grouped by trade.",
    tips=["Order early: Zazzle prints each shirt to order, so check the delivery date on the product page before you buy for a holiday.",
@@ -104,7 +104,7 @@ GUIDES = {
 
 ROUNDUPS = {
  "funny-things-tradespeople-say": dict(
-   title="Funny Things Tradespeople Say on the Job (and the Shirts That Say Them)",
+   title="Funny Things Tradespeople Say on the Job",
    h1="Funny things tradespeople say on the job",
    intro="Every trade has its own set of lines it hears and says all week: the estimate that was only a suggestion, the breaker that was definitely off, the wall that is probably not load-bearing. Here are six groups of them, each paired with an original shirt from the shop. Send one to the person who says it daily.",
    tips=["Every design is an original slogan printed on demand by Zazzle, who also handle checkout and shipping.",
@@ -125,7 +125,7 @@ ROUNDUPS = {
        ["I Finish What the Truck Started", "My Office Gets Mowed Weekly", "My Conduit Bends Before I Do", "Load-Bearing Is Just an Opinion"]),
    ]),
  "secret-santa-gifts-for-tradespeople": dict(
-   title="Secret Santa Gifts for the Crew: Funny Shirts for Every Trade",
+   title="Secret Santa Gifts for the Crew",
    h1="Secret Santa gifts for the crew",
    intro="The shop draw is done, you pulled a name, and you have no idea what a roofer wants. A funny shirt about their own trade is an easy pick: it is specific, it is wearable on the job, and it shows you were paying attention. Here are picks grouped by who you drew.",
    tips=["Zazzle prints each shirt to order, so check the delivery date on the product page before you buy for a gift exchange.",
@@ -175,7 +175,7 @@ CSS = """*{box-sizing:border-box;margin:0;padding:0}body{font:17px/1.55 system-u
 a{color:inherit}.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
 header{background:#1d1a16;color:#f4efe6}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
 .logo{font-weight:900;letter-spacing:.02em;text-transform:uppercase;text-decoration:none;font-size:1.15rem}.logo span{color:#ff7a1a}
-nav a{text-decoration:none;margin-left:16px;font-size:.95rem;opacity:.9}nav a:hover{opacity:1;text-decoration:underline}
+nav{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:2px 16px}nav a{text-decoration:none;font-size:.95rem;opacity:.9;white-space:nowrap}nav a:hover{opacity:1;text-decoration:underline}
 .hero{padding:56px 0 28px}.hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.02;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
 .hero p{max-width:44em;margin-top:14px;color:#4c463d;font-size:1.1rem}.tape{display:inline-block;background:#ffcf3a;padding:2px 10px;font-weight:800;text-transform:uppercase;font-size:.8rem;letter-spacing:.06em;margin-bottom:14px}
 h2{font-size:1.6rem;font-weight:900;text-transform:uppercase;margin:40px 0 14px}
@@ -204,7 +204,7 @@ def page(path, title, desc, body, jsonld, image=None, image_alt=None):
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canon}">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canon}">{social}
 <link rel="stylesheet" href="{root}style.css"><script type="application/ld+json">{json.dumps(jsonld)}</script></head><body>
-<header><div class="wrap"><a class="logo" href="{home}">Jobsite <span>Humor</span> Co.</a><nav><a href="{root}gifts/christmas-gifts-for-contractors/">Gift guide</a><a href="{home}#trades">Shop by trade</a><a href="{STORE}">Zazzle store</a></nav></div></header>
+<header><div class="wrap"><a class="logo" href="{home}">Jobsite <span>Humor</span> Co.</a><nav><a href="{root}gifts/christmas-gifts-for-contractors/">Gift guide</a><a href="{root}gifts/funny-construction-shirts/">Construction shirts</a><a href="{home}#trades">Shop by trade</a><a href="{STORE}">Zazzle store</a></nav></div></header>
 <main class="wrap">{body}</main>
 <footer><div class="wrap"><p>Jobsite Humor Co. makes original shirts for people in the trades. Every shirt is printed and shipped by Zazzle; you check out on Zazzle, and returns follow Zazzle's policy.</p>
 <p class="note">Links to Zazzle may earn this shop a royalty or referral fee. Prices, sizes and delivery dates are shown on Zazzle. <a href="{root}about.html">About</a> · <a href="{root}privacy.html">Privacy</a></p></div></footer></body></html>"""
@@ -245,7 +245,7 @@ def main():
         items = [p for p in prods if p["trade"] == k]
         if items: body += f'<h2><a href="gifts/{k}/">{esc(v["name"])}</a></h2>' + cards(items, rf)
     body += f'<div class="tips"><p><strong>Buying a gift?</strong> Read the <a href="gifts/christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>, browse <a href="gifts/funny-things-tradespeople-say/">funny things tradespeople say on the job</a>, or pick a <a href="gifts/secret-santa-gifts-for-tradespeople/">Secret Santa gift for the crew</a>.</p></div>'
-    write("index.html", page("index.html", "Jobsite Humor Co. | Funny Shirts for Tradespeople and Contractors",
+    write("index.html", page("index.html", "Funny Shirts for Tradespeople | Jobsite Humor Co.",
         "Original funny t-shirts for electricians, plumbers, HVAC techs, roofers, carpenters and contractors. Gifts for people in the trades.",
         body, itemlist("Jobsite Humor Co. shirts", prods, rf), img_url(prods[0]), f"{prods[0]['title']} t-shirt"))
     # trades
@@ -258,7 +258,7 @@ def main():
 {cards(items, rf)}<div class="tips"><h3>Buying for a {esc(v['one'])}?</h3><ul>{tips}</ul></div>
 <h2>More jobsite shirts</h2>{cards(others, rf)}<h2>Other trades</h2>{trade_pills('../../')}"""
         seo_name = v["name"].lower().replace("hvac", "HVAC")
-        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", v["title"] + " | Jobsite Humor Co.",
+        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", v["title"],
             meta_desc(f"Original funny shirts for {seo_name}. {v['intro']}"), body, itemlist(v["title"], items, rf),
             img_url(items[0]), f"{items[0]['title']} t-shirt"))
     # guides
@@ -280,7 +280,7 @@ def main():
             used += items
             body += f"<h2>{esc(head)}</h2><p>{esc(text)}</p>" + cards(items, rf)
         body += '<h2>Shop by trade</h2>' + trade_pills("../../") + '<p class="note">Looking for a gift? See the <a href="../christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>.</p>'
-        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"] + " | Jobsite Humor Co.", meta_desc(g["intro"]), body, itemlist(g["title"], used, rf), img_url(used[0]), f"{used[0]['title']} t-shirt"))
+        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"], meta_desc(g["intro"]), body, itemlist(g["title"], used, rf), img_url(used[0]), f"{used[0]['title']} t-shirt"))
     # about / privacy
     write("about.html", page("about.html", "About Jobsite Humor Co.", "Who makes Jobsite Humor Co. shirts and how ordering works.",
         """<section class="hero"><h1>About</h1><p>Jobsite Humor Co. is a small shop making original shirts about life in the trades. Every slogan is written in-house and checked so it is not a copy of another seller's design.</p>
