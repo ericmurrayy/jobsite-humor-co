@@ -13,7 +13,7 @@ INDEXNOW_KEY = "6f3a9d1c2b7e4a5f8c0d1e2f3a4b5c6d"
 TODAY = datetime.date.today().isoformat()
 
 TRADES = {
- "electrician": dict(name="Electricians", one="electrician",
+ "electrician": dict(name="Electricians", one="electrician", article="an",
    title="Funny Electrician Shirts and Gifts for Electricians",
    intro="Electricians spend their days fixing what someone else swore was fine. These shirts are written for that crowd: panel labels that lie, conduit that fights back, and the breaker that was definitely off.",
    tips=["Most electricians wear dark shirts on the job because they hide grime. Every design here is printed for black tees.",
@@ -25,7 +25,7 @@ TRADES = {
    tips=["Plumbers go through shirts fast. A funny one they can wear to the supply house gets more use than a dress shirt ever will.",
          "If the gift is for an apprentice, a joke shirt plus a decent pair of knee pads is a welcome combo.",
          "Designs are printed for dark tees, which survive crawlspaces better."]),
- "hvac": dict(name="HVAC Techs", one="HVAC tech",
+ "hvac": dict(name="HVAC Techs", one="HVAC tech", article="an",
    title="Funny HVAC Shirts and Gifts for HVAC Technicians",
    intro="HVAC techs work in the hottest attics and the coldest crawlspaces, usually on the worst day of the year. These shirts are for people who can hear what the ductwork is saying.",
    tips=["Peak season is brutal. A shirt that makes the crew laugh on a 110 degree attic day is worth more than it costs.",
@@ -260,8 +260,9 @@ def main():
         if not items: continue
         others = [p for p in prods if p["trade"] != k][:4]
         tips = "".join(f"<li>{esc(t)}</li>" for t in v["tips"])
+        recipient = f"{v.get('article', 'a')} {v['one']}"
         body = f"""<section class="hero"><span class="tape">Gifts for {esc(v['name'])}</span><h1>{esc(v['title'])}</h1><p>{esc(v['intro'])}</p></section>
-{cards(items, rf)}<div class="tips"><h3>Buying for a {esc(v['one'])}?</h3><ul>{tips}</ul></div>
+{cards(items, rf)}<div class="tips"><h3>Buying for {esc(recipient)}?</h3><ul>{tips}</ul></div>
 <h2>More jobsite shirts</h2>{cards(others, rf)}<h2>Other trades</h2>{trade_pills('../../')}"""
         seo_name = v["name"].lower().replace("hvac", "HVAC")
         body += guide_links(f"gifts/{k}/", "../../")
