@@ -189,14 +189,20 @@ h2{font-size:1.6rem;font-weight:900;text-transform:uppercase;margin:40px 0 14px}
 footer{margin-top:64px;background:#1d1a16;color:#cfc7b8;padding:28px 0;font-size:.9rem}footer a{color:#fff}
 .note{font-size:.85rem;color:#6b6457;margin-top:10px}"""
 
-def page(path, title, desc, body, jsonld):
+def page(path, title, desc, body, jsonld, image=None, image_alt=None):
     depth = path.count("/")
     root = "../" * depth
     home = root or "./"
     canon = BASE + (path[:-len("index.html")] if path.endswith("index.html") else path)
+    social = ""
+    if image:
+        social = (f'<meta property="og:image" content="{esc(image)}">'
+                  f'<meta property="og:image:width" content="648"><meta property="og:image:height" content="648">'
+                  f'<meta property="og:image:alt" content="{esc(image_alt or title)}">'
+                  f'<meta name="twitter:card" content="summary">')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{canon}">
-<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canon}">
+<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canon}">{social}
 <link rel="stylesheet" href="{root}style.css"><script type="application/ld+json">{json.dumps(jsonld)}</script></head><body>
 <header><div class="wrap"><a class="logo" href="{home}">Jobsite <span>Humor</span> Co.</a><nav><a href="{root}gifts/christmas-gifts-for-contractors/">Gift guide</a><a href="{home}#trades">Shop by trade</a><a href="{STORE}">Zazzle store</a></nav></div></header>
 <main class="wrap">{body}</main>
@@ -241,7 +247,7 @@ def main():
     body += f'<div class="tips"><p><strong>Buying a gift?</strong> Read the <a href="gifts/christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>, browse <a href="gifts/funny-things-tradespeople-say/">funny things tradespeople say on the job</a>, or pick a <a href="gifts/secret-santa-gifts-for-tradespeople/">Secret Santa gift for the crew</a>.</p></div>'
     write("index.html", page("index.html", "Jobsite Humor Co. | Funny Shirts for Tradespeople and Contractors",
         "Original funny t-shirts for electricians, plumbers, HVAC techs, roofers, carpenters and contractors. Gifts for people in the trades.",
-        body, itemlist("Jobsite Humor Co. shirts", prods, rf)))
+        body, itemlist("Jobsite Humor Co. shirts", prods, rf), img_url(prods[0]), f"{prods[0]['title']} t-shirt"))
     # trades
     for k, v in TRADES.items():
         items = [p for p in prods if p["trade"] == k]
@@ -253,7 +259,8 @@ def main():
 <h2>More jobsite shirts</h2>{cards(others, rf)}<h2>Other trades</h2>{trade_pills('../../')}"""
         seo_name = v["name"].lower().replace("hvac", "HVAC")
         write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", v["title"] + " | Jobsite Humor Co.",
-            meta_desc(f"Original funny shirts for {seo_name}. {v['intro']}"), body, itemlist(v["title"], items, rf)))
+            meta_desc(f"Original funny shirts for {seo_name}. {v['intro']}"), body, itemlist(v["title"], items, rf),
+            img_url(items[0]), f"{items[0]['title']} t-shirt"))
     # guides
     for k, g in GUIDES.items():
         tips = "".join(f"<li>{esc(t)}</li>" for t in g["tips"])
@@ -261,7 +268,7 @@ def main():
         for tk, tv in TRADES.items():
             items = [p for p in prods if p["trade"] == tk]
             if items: body += f'<h2><a href="../{tk}/">For {esc(tv["name"])}</a></h2>' + cards(items, rf)
-        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"], meta_desc(g["intro"]), body, itemlist(g["title"], prods, rf)))
+        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"], meta_desc(g["intro"]), body, itemlist(g["title"], prods, rf), img_url(prods[0]), f"{prods[0]['title']} t-shirt"))
     # roundups (sayings grouped by theme, each linking live products)
     by_title = {p["title"]: p for p in prods}
     for k, g in ROUNDUPS.items():
@@ -273,13 +280,13 @@ def main():
             used += items
             body += f"<h2>{esc(head)}</h2><p>{esc(text)}</p>" + cards(items, rf)
         body += '<h2>Shop by trade</h2>' + trade_pills("../../") + '<p class="note">Looking for a gift? See the <a href="../christmas-gifts-for-contractors/">gift guide for contractors and tradespeople</a>.</p>'
-        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"] + " | Jobsite Humor Co.", meta_desc(g["intro"]), body, itemlist(g["title"], used, rf)))
+        write(f"gifts/{k}/index.html", page(f"gifts/{k}/index.html", g["title"] + " | Jobsite Humor Co.", meta_desc(g["intro"]), body, itemlist(g["title"], used, rf), img_url(used[0]), f"{used[0]['title']} t-shirt"))
     # about / privacy
     write("about.html", page("about.html", "About Jobsite Humor Co.", "Who makes Jobsite Humor Co. shirts and how ordering works.",
         """<section class="hero"><h1>About</h1><p>Jobsite Humor Co. is a small shop making original shirts about life in the trades. Every slogan is written in-house and checked so it is not a copy of another seller's design.</p>
-<p>We don't print or ship anything ourselves. Every shirt is sold, printed and shipped by Zazzle, so your order, payment, delivery and any return are handled by Zazzle under their policies.</p></section>""", {"@context": "https://schema.org", "@type": "AboutPage", "name": "About Jobsite Humor Co."}))
+<p>We don't print or ship anything ourselves. Every shirt is sold, printed and shipped by Zazzle, so your order, payment, delivery and any return are handled by Zazzle under their policies.</p></section>""", {"@context": "https://schema.org", "@type": "AboutPage", "name": "About Jobsite Humor Co."}, img_url(prods[0]), f"{prods[0]['title']} t-shirt"))
     write("privacy.html", page("privacy.html", "Privacy | Jobsite Humor Co.", "Privacy notice for the Jobsite Humor Co. website.",
-        """<section class="hero"><h1>Privacy</h1><p>This site sets no cookies and has no forms. It is hosted on GitHub Pages, which may log visits as described in GitHub's own privacy statement. Product images load from Zazzle's servers. When you click through to Zazzle, Zazzle's privacy policy applies.</p></section>""", {"@context": "https://schema.org", "@type": "WebPage", "name": "Privacy"}))
+        """<section class="hero"><h1>Privacy</h1><p>This site sets no cookies and has no forms. It is hosted on GitHub Pages, which may log visits as described in GitHub's own privacy statement. Product images load from Zazzle's servers. When you click through to Zazzle, Zazzle's privacy policy applies.</p></section>""", {"@context": "https://schema.org", "@type": "WebPage", "name": "Privacy"}, img_url(prods[0]), f"{prods[0]['title']} t-shirt"))
     # sitemap, robots, llms, indexnow
     sm = "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod></url>" for u in urls)
     open(os.path.join(out, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
